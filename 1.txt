@@ -1,0 +1,41 @@
+#include<stdio.h>
+int hightesMarks(int *arr,int n){
+    int highest=*arr;
+    for(int i=0;i<n;i++){
+        if(*(arr+i)>highest){
+            highest=*(arr+i);
+        }
+    }
+    return highest;
+}
+
+int searchMarks(int *arr,int key,int n){
+    for(int i=0;i<n;i++){
+        if(*(arr+i)==key){
+            return i;
+        }
+    }
+    return -1;
+}
+
+int main() {
+    int n;
+    printf("Enter number of students:");
+    scanf("%d",&n);
+    int arr[n],key,position;
+    printf("Enter marks of students:");
+    for(int i=0;i<n;i++){
+        scanf("%d",arr+i);
+    }
+    printf("Highest marks among three topers is:%d\n",hightesMarks(arr,n));
+    printf("Enter marks to found:");
+    scanf("%d",&key);
+    position=searchMarks(arr,key,n);
+    if(position!=-1){
+        printf("Marks found at postion %d\n",position+1);
+    }
+    else{
+        printf("Marks not found\n");
+    }
+    return 0;
+}

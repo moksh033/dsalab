@@ -1,0 +1,228 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int data;
+    struct Node *next;
+};
+
+/* Insert at the end */
+struct Node *insertEnd(struct Node *start, int value)
+{
+    struct Node *newNode, *ptr;
+
+    newNode = (struct Node *)malloc(sizeof(struct Node));
+    newNode->data = value;
+
+    if (start == NULL)
+    {
+        start = newNode;
+        start->next = start;
+    }
+    else
+    {
+        ptr = start;
+        while (ptr->next != start)
+        {
+            ptr = ptr->next;
+        }
+
+        ptr->next = newNode;
+        newNode->next = start;
+    }
+
+    return start;
+}
+
+/* Delete from the front */
+struct Node *deleteFront(struct Node *start)
+{
+    struct Node *ptr, *temp;
+
+    if (start == NULL)
+    {
+        printf("List is empty\n");
+        return start;
+    }
+
+    if (start->next == start)
+    {
+        printf("Deleted bus stop: %d\n", start->data);
+        free(start);
+        return NULL;
+    }
+
+    ptr = start;
+    while (ptr->next != start)
+    {
+        ptr = ptr->next;
+    }
+
+    temp = start;
+    start = start->next;
+    ptr->next = start;
+
+    printf("Deleted bus stop: %d\n", temp->data);
+    free(temp);
+
+    return start;
+}
+
+/* Delete a specific bus stop */
+struct Node *deleteKey(struct Node *start, int key)
+{
+    struct Node *ptr, *temp;
+
+    if (start == NULL)
+    {
+        printf("List is empty\n");
+        return start;
+    }
+
+    /* The key is in the first node */
+    if (start->data == key)
+    {
+        return deleteFront(start);
+    }
+
+    /* Search for the key */
+    temp = start;
+    ptr = start->next;
+
+    while (ptr != start && ptr->data != key)
+    {
+        temp = ptr;
+        ptr = ptr->next;
+    }
+
+    if (ptr == start)
+    {
+        printf("Bus stop %d not found\n", key);
+    }
+    else
+    {
+        temp->next = ptr->next;
+        printf("Bus stop %d deleted\n", ptr->data);
+        free(ptr);
+    }
+
+    return start;
+}
+
+/* Display alternate bus stops, starting with the first */
+void displayAlternate(struct Node *start)
+{
+    struct Node *ptr;
+    int count = 1;
+
+    if (start == NULL)
+    {
+        printf("List is empty\n");
+        return;
+    }
+
+    ptr = start;
+    printf("Alternate bus stops: ");
+
+    do
+    {
+        if (count % 2 != 0)
+        {
+            printf("%d ", ptr->data);
+        }
+
+        ptr = ptr->next;
+        count++;
+    } while (ptr != start);
+
+    printf("\n");
+}
+
+/* Display all bus stops */
+void display(struct Node *start)
+{
+    struct Node *ptr;
+
+    if (start == NULL)
+    {
+        printf("List is empty\n");
+        return;
+    }
+
+    ptr = start;
+    printf("Bus stops: ");
+
+    do
+    {
+        printf("%d ", ptr->data);
+        ptr = ptr->next;
+    } while (ptr != start);
+
+    printf("\n");
+}
+
+int main()
+{
+    struct Node *start = NULL;
+    int choice, value;
+
+    while (1)
+    {
+        printf("\n--- Circular Singly Linked List ---\n");
+        printf("1. Insert at End\n");
+        printf("2. Delete from Front\n");
+        printf("3. Delete by Stop ID\n");
+        printf("4. Display Alternate Stops\n");
+        printf("5. Display All Stops\n");
+        printf("6. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input\n");
+            return 1;
+        }
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter Stop ID: ");
+                if (scanf("%d", &value) != 1)
+                {
+                    printf("Invalid input\n");
+                    return 1;
+                }
+                start = insertEnd(start, value);
+                break;
+
+            case 2:
+                start = deleteFront(start);
+                break;
+
+            case 3:
+                printf("Enter Stop ID to delete: ");
+                if (scanf("%d", &value) != 1)
+                {
+                    printf("Invalid input\n");
+                    return 1;
+                }
+                start = deleteKey(start, value);
+                break;
+
+            case 4:
+                displayAlternate(start);
+                break;
+
+            case 5:
+                display(start);
+                break;
+
+            case 6:
+                return 0;
+
+            default:
+                printf("Invalid choice\n");
+        }
+    }
+}

@@ -1,0 +1,27 @@
+#include<stdio.h>
+void findMaxinRows(int (*arr)[10],int r,int c){
+    for(int i=0;i<r;i++){
+        int maximum=*(*(arr+i));
+        for(int j=1;j<c;j++){
+            if(*(*(arr+i)+j)>maximum){
+                maximum=*(*(arr+i)+j);
+            }
+        }
+        printf("Maximum in %d row is:%d\n",i+1,maximum);
+    }
+}
+
+int main(){
+    int arr[10][10];
+    int r,c;
+    printf("Enter number of rows and columns:");
+    scanf("%d %d",&r,&c);
+    printf("Enter matrix element:\n");
+    for(int i=0;i<r;i++){
+        for(int j=0;j<c;j++){
+            scanf("%d",&arr[i][j]);
+        }
+    }
+    findMaxinRows(arr,r,c);
+    return 0;
+}

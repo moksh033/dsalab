@@ -1,0 +1,197 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node
+{
+    int data;
+    struct node *leftlink;
+    struct node *rlink;
+};
+
+typedef struct node NODE;
+
+/* Insert at the end */
+NODE *insertend(NODE *start, int n)
+{
+    NODE *new_node, *ptr;
+
+    new_node = (NODE *)malloc(sizeof(struct node));
+    new_node->data = n;
+
+    if (start == NULL)
+    {
+        start = new_node;
+        start->rlink = start;
+        start->leftlink = start;
+    }
+    else
+    {
+        /* Traverse till the last node */
+        ptr = start;
+        while (ptr->rlink != start)
+        {
+            ptr = ptr->rlink;
+        }
+
+        ptr->rlink = new_node;
+        new_node->leftlink = ptr;
+        new_node->rlink = start;
+        start->leftlink = new_node;
+    }
+
+    return start;
+}
+
+/* Delete a destination by ID */
+NODE *deletekey(NODE *start, int key)
+{
+    NODE *ptr;
+
+    if (start == NULL)
+    {
+        printf("List is empty\n");
+        return start;
+    }
+
+    ptr = start;
+
+    do
+    {
+        if (ptr->data == key)
+        {
+            /* Only one node */
+            if (ptr->rlink == start && ptr->leftlink == start)
+            {
+                printf("Destination %d deleted\n", ptr->data);
+                free(ptr);
+                return NULL;
+            }
+
+            /* Link the previous and next nodes together */
+            ptr->leftlink->rlink = ptr->rlink;
+            ptr->rlink->leftlink = ptr->leftlink;
+
+            /* If deleting the first node, update start */
+            if (ptr == start)
+            {
+                start = ptr->rlink;
+            }
+
+            printf("Destination %d deleted\n", ptr->data);
+            free(ptr);
+            return start;
+        }
+
+        ptr = ptr->rlink;
+    } while (ptr != start);
+
+    printf("Destination %d not found\n", key);
+    return start;
+}
+
+/* Display in forward direction */
+void displayForward(NODE *start)
+{
+    NODE *ptr;
+
+    if (start == NULL)
+    {
+        printf("Itinerary is empty\n");
+        return;
+    }
+
+    ptr = start;
+    printf("Forward itinerary: ");
+
+    do
+    {
+        printf("%d ", ptr->data);
+        ptr = ptr->rlink;
+    } while (ptr != start);
+
+    printf("\n");
+}
+
+/* Display in reverse direction */
+void displayReverse(NODE *start)
+{
+    NODE *ptr;
+
+    if (start == NULL)
+    {
+        printf("Itinerary is empty\n");
+        return;
+    }
+
+    /* The last node is start->leftlink */
+    ptr = start->leftlink;
+    printf("Reverse itinerary: ");
+
+    do
+    {
+        printf("%d ", ptr->data);
+        ptr = ptr->leftlink;
+    } while (ptr != start->leftlink);
+
+    printf("\n");
+}
+
+int main()
+{
+    NODE *start = NULL;
+    int choice, value;
+
+    while (1)
+    {
+        printf("\n--- Circular Doubly Linked List ---\n");
+        printf("1. Insert at End\n");
+        printf("2. Delete by Destination ID\n");
+        printf("3. Display Forward\n");
+        printf("4. Display Reverse\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input\n");
+            return 1;
+        }
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter Destination ID: ");
+                if (scanf("%d", &value) != 1)
+                {
+                    printf("Invalid input\n");
+                    return 1;
+                }
+                start = insertend(start, value);
+                break;
+
+            case 2:
+                printf("Enter Destination ID to delete: ");
+                if (scanf("%d", &value) != 1)
+                {
+                    printf("Invalid input\n");
+                    return 1;
+                }
+                start = deletekey(start, value);
+                break;
+
+            case 3:
+                displayForward(start);
+                break;
+
+            case 4:
+                displayReverse(start);
+                break;
+
+            case 5:
+                return 0;
+
+            default:
+                printf("Invalid choice\n");
+        }
+    }
+}
